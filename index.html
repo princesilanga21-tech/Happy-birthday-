@@ -1,0 +1,1084 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#101b2a">
+  <meta name="description" content="A little birthday letter for Erylle. Happy 15th Birthday.">
+  <title>Happy 15th Birthday, Erylle</title>
+
+  <!-- A little birthday page, made with HTML, CSS and JavaScript. No music or image files needed. -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+Garamond:wght@400;500;600;700&display=swap');
+
+    :root {
+      --night: #101b2a;
+      --night-2: #18283a;
+      --ink: #27313b;
+      --muted-ink: #75808a;
+      --cream: #f7f1e8;
+      --paper: #fffaf2;
+      --paper-deep: #eee2d3;
+      --gold: #d9b987;
+      --gold-bright: #f0d7a8;
+      --rose: #c88f91;
+      --rose-deep: #a96f79;
+      --sage: #82968a;
+      --line: rgba(255,255,255,.18);
+      --serif: 'Playfair Display', Georgia, serif;
+      --display: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'DM Sans', Arial, sans-serif;
+      --ease: cubic-bezier(.2,.75,.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--night); scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      color: #fff;
+      background: var(--night);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      touch-action: manipulation;
+    }
+    button { font: inherit; }
+    button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 5px; }
+    ::selection { color: #172333; background: #efd9b7; }
+
+    /* The sky stays behind every chapter. Its light follows the pointer or a finger. */
+    .sky {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 110%, rgba(93,111,122,.25), transparent 45%),
+        radial-gradient(ellipse at 12% 12%, rgba(125,104,111,.20), transparent 36%),
+        linear-gradient(145deg, #0d1725 0%, #16263a 52%, #263747 100%);
+    }
+    .sky::before {
+      content: '';
+      position: absolute;
+      inset: -20%;
+      opacity: .62;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(222,190,150,.10), transparent 19%),
+        radial-gradient(circle at 78% 65%, rgba(170,126,139,.13), transparent 24%);
+      animation: skyDrift 24s ease-in-out infinite alternate;
+    }
+    .sky::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: .18;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+    .pointer-glow {
+      position: absolute;
+      width: 380px;
+      height: 380px;
+      left: var(--pointer-x, 50%);
+      top: var(--pointer-y, 45%);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(226,194,153,.13), rgba(226,194,153,.035) 35%, transparent 70%);
+      transition: left .45s ease, top .45s ease;
+    }
+    #starLayer { position:absolute; inset:0; }
+    .star-speck {
+      position:absolute;
+      width:var(--s,2px);
+      height:var(--s,2px);
+      border-radius:50%;
+      background:rgba(255,245,224,.9);
+      box-shadow:0 0 7px rgba(255,230,190,.65);
+      opacity:var(--o,.5);
+      animation: twinkle var(--d,4s) ease-in-out var(--delay,0s) infinite;
+    }
+    .horizon-glow {
+      position:absolute;
+      width:70vw;
+      height:25vh;
+      left:15%;
+      bottom:-18vh;
+      border-radius:50%;
+      background:rgba(205,161,136,.20);
+      filter:blur(55px);
+    }
+
+    /* Each scene is its own chapter. Only the active scene can be interacted with. */
+    .scene {
+      position:fixed;
+      inset:0;
+      z-index:2;
+      display:grid;
+      place-items:center;
+      padding:clamp(18px,4vw,54px);
+      overflow-x:hidden;
+      overflow-y:auto;
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+      transform:translateY(18px) scale(.99);
+      transition:opacity .75s var(--ease), transform .75s var(--ease), visibility .75s;
+      scrollbar-width:thin;
+      scrollbar-color:rgba(217,185,135,.4) transparent;
+    }
+    .scene.active {
+      opacity:1;
+      visibility:visible;
+      pointer-events:auto;
+      transform:translateY(0) scale(1);
+    }
+    .scene-inner { width:min(100%, 1050px); margin:auto; position:relative; }
+    .scene-kicker {
+      display:inline-flex;
+      align-items:center;
+      gap:11px;
+      color:var(--gold-bright);
+      font-size:10px;
+      letter-spacing:.28em;
+      text-transform:uppercase;
+    }
+    .scene-kicker::before, .scene-kicker::after {
+      content:'';
+      width:24px;
+      height:1px;
+      background:linear-gradient(90deg, transparent, var(--gold));
+    }
+    .scene-kicker::after { transform:scaleX(-1); }
+    .eyebrow {
+      margin:0 0 18px;
+      color:var(--gold-bright);
+      font-size:10px;
+      letter-spacing:.32em;
+      line-height:1.7;
+      text-transform:uppercase;
+    }
+    .display-title {
+      margin:0;
+      font-family:var(--serif);
+      font-weight:400;
+      letter-spacing:-.045em;
+      line-height:1.02;
+    }
+    .display-title em { color:var(--gold-bright); font-weight:400; }
+    .soft-copy { color:rgba(255,255,255,.68); line-height:1.9; font-size:14px; }
+    .gold-rule {
+      width:58px;
+      height:1px;
+      margin:25px auto;
+      background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .small-note {
+      color:rgba(255,255,255,.48);
+      font-size:10px;
+      letter-spacing:.12em;
+      line-height:1.8;
+      text-transform:uppercase;
+    }
+
+    /* Buttons have a soft lift, shimmer and a JS ripple when tapped. */
+    .action {
+      position:relative;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:13px;
+      min-height:52px;
+      padding:0 25px;
+      border:1px solid rgba(230,204,167,.58);
+      border-radius:2px;
+      overflow:hidden;
+      color:#1a2634;
+      background:linear-gradient(135deg, #f1dfc3, #d6b68b);
+      box-shadow:0 12px 32px rgba(0,0,0,.15), inset 0 1px rgba(255,255,255,.65);
+      font-size:10px;
+      font-weight:700;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      cursor:pointer;
+      transition:transform .3s var(--ease), box-shadow .3s ease, filter .3s ease;
+      isolation:isolate;
+    }
+    .action::before {
+      content:'';
+      position:absolute;
+      z-index:-1;
+      top:-80%;
+      left:-40%;
+      width:35%;
+      height:260%;
+      transform:rotate(25deg);
+      background:rgba(255,255,255,.42);
+      transition:left .7s var(--ease);
+    }
+    .action:hover { transform:translateY(-3px); box-shadow:0 17px 38px rgba(0,0,0,.23); filter:saturate(1.08); }
+    .action:hover::before { left:125%; }
+    .action:active { transform:translateY(1px) scale(.985); }
+    .action:disabled { cursor:default; opacity:.38; filter:grayscale(.3); transform:none; box-shadow:none; }
+    .action .arrow { font-size:16px; font-weight:400; transition:transform .3s; }
+    .action:hover .arrow { transform:translateX(4px); }
+    .action-quiet {
+      color:rgba(255,255,255,.78);
+      background:rgba(255,255,255,.055);
+      border-color:rgba(255,255,255,.24);
+      box-shadow:inset 0 1px rgba(255,255,255,.06);
+    }
+    .action-quiet::before { background:rgba(255,255,255,.12); }
+    .action-quiet:hover { color:#fff; background:rgba(255,255,255,.1); }
+    .button-row { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:12px; }
+    .button-hint { margin-top:16px; color:rgba(255,255,255,.43); font-size:10px; letter-spacing:.1em; }
+
+    /* Scene 01 — the first view is deliberately calm, with a glowing moon. */
+    .welcome { text-align:center; }
+    .moon-wrap {
+      position:relative;
+      width:clamp(116px,18vw,174px);
+      height:clamp(116px,18vw,174px);
+      margin:0 auto clamp(28px,5vh,48px);
+      display:grid;
+      place-items:center;
+    }
+    .moon-halo {
+      position:absolute;
+      inset:-38%;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(229,195,150,.21), rgba(229,195,150,.07) 40%, transparent 68%);
+      animation:moonPulse 6s ease-in-out infinite;
+    }
+    .moon {
+      position:relative;
+      width:100%;
+      height:100%;
+      border-radius:50%;
+      background:linear-gradient(145deg,#fff1d7 0%,#e8d2ac 54%,#bc9f83 100%);
+      box-shadow:0 0 35px rgba(231,199,158,.22),0 0 110px rgba(218,181,137,.15),inset -15px -12px 28px rgba(125,91,77,.12),inset 8px 7px 20px rgba(255,255,255,.5);
+      animation:moonFloat 7s ease-in-out infinite;
+    }
+    .moon::before, .moon::after { content:''; position:absolute; border-radius:50%; background:rgba(150,121,98,.09); filter:blur(1px); }
+    .moon::before { width:17%; height:17%; left:26%; top:26%; box-shadow:35px 28px 0 -5px rgba(150,121,98,.08), -5px 54px 0 -7px rgba(150,121,98,.08); }
+    .moon::after { width:10%; height:10%; right:22%; bottom:25%; }
+    .moon-star { position:absolute; color:var(--gold-bright); font-size:17px; animation:twinkle 3s ease-in-out infinite; }
+    .moon-star.one { top:0; right:-30px; }
+    .moon-star.two { bottom:14px; left:-34px; animation-delay:1.3s; font-size:12px; }
+    .welcome h1 { font-size:clamp(42px,8.6vw,94px); }
+    .welcome h1 span { display:block; font-family:var(--display); font-size:1.12em; font-style:italic; color:#f0d7b5; letter-spacing:-.035em; }
+    .welcome .soft-copy { max-width:450px; margin:24px auto 30px; }
+    .welcome .scene-kicker { margin-bottom:20px; }
+    .welcome-foot { margin-top:clamp(32px,7vh,70px); }
+    .corner-mark { position:absolute; width:38px; height:38px; opacity:.45; }
+    .corner-mark::before,.corner-mark::after { content:''; position:absolute; background:var(--gold); }
+    .corner-mark::before { width:100%; height:1px; top:0; left:0; }
+    .corner-mark::after { width:1px; height:100%; top:0; left:0; }
+    .corner-mark.tl { top:20px; left:20px; }
+    .corner-mark.tr { top:20px; right:20px; transform:scaleX(-1); }
+    .corner-mark.bl { bottom:20px; left:20px; transform:scaleY(-1); }
+    .corner-mark.br { bottom:20px; right:20px; transform:scale(-1); }
+
+    /* Scene 02 — an envelope made entirely from CSS, with a paper seal. */
+    .envelope-scene { text-align:center; }
+    .envelope-scene h2 { font-size:clamp(34px,6vw,62px); }
+    .envelope-scene .soft-copy { max-width:420px; margin:18px auto 0; }
+    .envelope-stage { position:relative; width:min(88vw,480px); height:300px; margin:30px auto 25px; display:grid; place-items:center; perspective:1100px; }
+    .envelope-shadow { position:absolute; left:12%; right:12%; bottom:31px; height:35px; border-radius:50%; background:rgba(0,0,0,.28); filter:blur(18px); }
+    .envelope {
+      position:relative;
+      width:min(78vw,350px);
+      height:220px;
+      transform-style:preserve-3d;
+      filter:drop-shadow(0 18px 24px rgba(0,0,0,.22));
+    }
+    .envelope-back { position:absolute; inset:0; background:#d4b89c; border-radius:4px; }
+    .letter-peek {
+      position:absolute;
+      z-index:1;
+      left:8%; right:8%; bottom:13px;
+      height:190px;
+      background:linear-gradient(150deg,#fffdf7,#f1e5d5);
+      border:1px solid rgba(143,112,88,.2);
+      transition:transform 1s var(--ease) .5s;
+    }
+    .letter-peek::before { content:'A LITTLE NOTE'; position:absolute; top:28px; left:0; right:0; color:#ad8b6e; font-family:var(--serif); font-size:12px; letter-spacing:.25em; }
+    .envelope-front {
+      position:absolute; z-index:3; inset:0;
+      background:linear-gradient(145deg,#e6d1b8,#c6a88c);
+      clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);
+      border-radius:3px;
+    }
+    .envelope-flap {
+      position:absolute; z-index:4; inset:0;
+      height:62%;
+      background:linear-gradient(145deg,#f0ddc6,#c9aa8d);
+      clip-path:polygon(0 0,100% 0,50% 100%);
+      transform-origin:top center;
+      transition:transform .95s var(--ease), z-index 0s .48s;
+      backface-visibility:hidden;
+    }
+    .seal {
+      position:absolute; z-index:5; left:50%; top:56%;
+      width:52px; height:52px;
+      display:grid; place-items:center;
+      transform:translate(-50%,-50%);
+      border-radius:50%;
+      color:#f6e8d3;
+      background:radial-gradient(circle at 34% 28%,#d9a6a0,#a96570 75%);
+      border:1px solid rgba(255,231,210,.7);
+      box-shadow:0 5px 12px rgba(74,40,47,.22),inset 0 1px rgba(255,255,255,.35);
+      font-family:var(--serif); font-size:19px;
+      transition:opacity .35s, transform .5s;
+    }
+    .envelope.open .envelope-flap { transform:rotateX(180deg); z-index:0; }
+    .envelope.open .letter-peek { transform:translateY(-82px); }
+    .envelope.open .seal { opacity:0; transform:translate(-50%,-40%) scale(.55); }
+    .envelope-instruction { color:rgba(255,255,255,.55); font-size:10px; letter-spacing:.15em; text-transform:uppercase; }
+    .envelope-cta { margin-top:9px; }
+
+    /* Scene 03 — a letter on warm paper, with deliberate, readable pacing. */
+    .letter-scene { align-items:start; padding-top:clamp(24px,5vh,55px); padding-bottom:40px; }
+    .letter-layout { width:min(100%,940px); margin:auto; display:grid; grid-template-columns:minmax(0,.72fr) minmax(0,1.4fr); gap:clamp(22px,5vw,72px); align-items:center; }
+    .letter-aside { padding:15px 0; text-align:left; }
+    .letter-aside h2 { font-size:clamp(35px,5.6vw,67px); }
+    .letter-aside p { max-width:280px; margin:22px 0; }
+    .chapter-label { display:flex; align-items:center; gap:12px; margin-top:35px; color:rgba(255,255,255,.52); font-size:9px; letter-spacing:.18em; text-transform:uppercase; }
+    .chapter-line { width:45px; height:1px; background:var(--gold); }
+    .paper {
+      position:relative;
+      min-height:450px;
+      padding:clamp(28px,5vw,55px);
+      overflow:hidden;
+      color:var(--ink);
+      background:
+        radial-gradient(ellipse at 100% 0%,rgba(216,190,161,.18),transparent 34%),
+        linear-gradient(135deg,#fffdf8 0%,#f8f0e5 100%);
+      border:1px solid rgba(226,205,177,.65);
+      box-shadow:0 30px 90px rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.08),inset 0 0 0 7px rgba(255,255,255,.45);
+    }
+    .paper::before {
+      content:'';
+      position:absolute;
+      inset:15px;
+      border:1px solid rgba(181,151,119,.26);
+      pointer-events:none;
+    }
+    .paper::after {
+      content:'✦';
+      position:absolute;
+      right:29px; bottom:18px;
+      color:rgba(181,143,105,.48);
+      font-size:21px;
+    }
+    .paper-top { position:relative; display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:35px; color:#a8896d; font-size:9px; letter-spacing:.2em; text-transform:uppercase; }
+    .paper-top span:last-child { font-family:var(--serif); font-size:13px; letter-spacing:.05em; text-transform:none; }
+    .letter-greeting { position:relative; margin:0 0 19px; color:#8d6e5d; font-family:var(--serif); font-size:clamp(23px,3vw,31px); font-weight:400; }
+    .typed-copy {
+      position:relative;
+      min-height:165px;
+      color:#43474a;
+      font-family:var(--display);
+      font-size:clamp(18px,2.2vw,21px);
+      font-weight:500;
+      line-height:1.7;
+      letter-spacing:.005em;
+      white-space:pre-wrap;
+    }
+    .typed-copy::after { content:''; display:inline-block; width:1px; height:1em; margin-left:3px; vertical-align:-2px; background:#a77970; animation:caret .8s steps(2,end) infinite; }
+    .typed-copy.done::after { opacity:0; animation:none; }
+    .letter-signature { position:relative; margin:26px 0 0; color:#94765f; font-family:var(--serif); font-size:20px; font-style:italic; opacity:0; transform:translateY(8px); transition:opacity .7s, transform .7s; }
+    .letter-signature.show { opacity:1; transform:translateY(0); }
+    .paper-bottom { position:relative; display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:27px; padding-top:18px; border-top:1px solid rgba(173,146,119,.25); }
+    .reading-progress { display:flex; align-items:center; gap:9px; color:#a18b77; font-size:9px; letter-spacing:.16em; text-transform:uppercase; }
+    .progress-track { width:74px; height:2px; overflow:hidden; background:#e7d9c8; }
+    .progress-fill { width:0%; height:100%; background:#a77775; transition:width .3s; }
+    .paper-next { min-height:40px; padding:0 15px; font-size:8px; letter-spacing:.15em; }
+    .letter-note { margin-top:15px; text-align:center; color:rgba(255,255,255,.42); font-size:9px; letter-spacing:.08em; }
+
+    /* Scene 04 — a tiny night garden with clickable stars and a paper wish card. */
+    .garden-scene { text-align:center; }
+    .garden-scene h2 { font-size:clamp(38px,7vw,76px); }
+    .garden-scene .soft-copy { max-width:470px; margin:18px auto 0; }
+    .garden-world {
+      position:relative;
+      width:min(100%,780px);
+      min-height:285px;
+      margin:30px auto 28px;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      border:1px solid rgba(230,207,176,.18);
+      background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+      box-shadow:inset 0 0 55px rgba(0,0,0,.12);
+    }
+    .garden-world::before {
+      content:'';
+      position:absolute;
+      width:78%; height:190px;
+      left:11%; bottom:-145px;
+      border-radius:50%;
+      background:rgba(197,153,129,.2);
+      filter:blur(34px);
+    }
+    .garden-orbit { position:absolute; width:245px; height:245px; border:1px solid rgba(231,203,163,.13); border-radius:50%; animation:orbit 38s linear infinite; }
+    .garden-orbit.two { width:340px; height:340px; border-style:dashed; border-color:rgba(231,203,163,.09); animation-direction:reverse; }
+    .wish-star {
+      position:absolute;
+      z-index:3;
+      width:38px; height:38px;
+      display:grid; place-items:center;
+      padding:0;
+      border:1px solid rgba(241,217,180,.32);
+      border-radius:50%;
+      color:#f1d9b5;
+      background:rgba(255,255,255,.055);
+      box-shadow:0 0 18px rgba(225,193,150,.12);
+      font-size:16px;
+      cursor:pointer;
+      transition:transform .3s,background .3s,box-shadow .3s;
+      animation:starBob 4.5s ease-in-out infinite;
+    }
+    .wish-star:hover,.wish-star.selected { transform:scale(1.22); background:rgba(222,190,150,.19); box-shadow:0 0 25px rgba(225,193,150,.28); }
+    .wish-star.s1 { top:20%; left:20%; }
+    .wish-star.s2 { top:16%; right:22%; animation-delay:1s; }
+    .wish-star.s3 { bottom:18%; left:29%; animation-delay:2s; }
+    .wish-star.s4 { bottom:20%; right:25%; animation-delay:.6s; }
+    .garden-center { position:relative; z-index:2; width:165px; height:165px; display:grid; place-items:center; }
+    .flower-glow { position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle,rgba(219,180,148,.24),transparent 69%); filter:blur(6px); animation:moonPulse 5s infinite; }
+    .flower-art { position:relative; width:112px; height:132px; }
+    .flower-stem { position:absolute; left:55px; top:58px; width:2px; height:74px; border-radius:5px; background:linear-gradient(#a8b49b,#667e70); transform:rotate(4deg); transform-origin:top; }
+    .flower-leaf { position:absolute; top:92px; left:31px; width:30px; height:13px; border-radius:100% 0 100% 0; background:linear-gradient(135deg,#a2b29a,#647f70); transform:rotate(20deg); }
+    .flower-leaf.right { left:56px; top:105px; transform:scaleX(-1) rotate(24deg); }
+    .flower-head { position:absolute; top:15px; left:24px; width:64px; height:64px; transform:scale(.2); opacity:0; animation:flowerAppear 1.8s var(--ease) .25s forwards; }
+    .petal { position:absolute; left:22px; top:0; width:21px; height:39px; border-radius:50% 50% 42% 42%; transform-origin:50% 32px; background:linear-gradient(150deg,#f4d9d0,#be8588); box-shadow:inset 0 2px 4px rgba(255,255,255,.4); }
+    .petal:nth-child(2) { transform:rotate(45deg); }
+    .petal:nth-child(3) { transform:rotate(90deg); }
+    .petal:nth-child(4) { transform:rotate(135deg); }
+    .petal:nth-child(5) { transform:rotate(180deg); }
+    .petal:nth-child(6) { transform:rotate(225deg); }
+    .petal:nth-child(7) { transform:rotate(270deg); }
+    .petal:nth-child(8) { transform:rotate(315deg); }
+    .flower-center { position:absolute; z-index:2; left:25px; top:25px; width:15px; height:15px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ffe8bd,#c99a5d); box-shadow:0 0 12px rgba(245,214,160,.35); }
+    .wish-message {
+      position:absolute;
+      z-index:5;
+      left:50%; bottom:15px;
+      width:min(86%,400px);
+      padding:11px 15px;
+      transform:translate(-50%,12px);
+      opacity:0;
+      border:1px solid rgba(230,207,176,.22);
+      background:rgba(14,25,39,.87);
+      color:#f2dfc4;
+      font-family:var(--serif);
+      font-size:15px;
+      line-height:1.5;
+      pointer-events:none;
+      transition:opacity .35s,transform .35s;
+    }
+    .wish-message.show { opacity:1; transform:translate(-50%,0); }
+    .garden-caption { color:rgba(255,255,255,.44); font-size:9px; letter-spacing:.14em; text-transform:uppercase; }
+
+    /* Scene 05 — a final, quiet birthday wish. */
+    .ending { text-align:center; }
+    .ending-card {
+      position:relative;
+      width:min(100%,700px);
+      margin:auto;
+      padding:clamp(34px,7vw,70px) clamp(24px,7vw,72px);
+      border:1px solid rgba(230,207,176,.3);
+      background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+      box-shadow:0 25px 80px rgba(0,0,0,.18),inset 0 0 50px rgba(255,255,255,.018);
+      overflow:hidden;
+    }
+    .ending-card::before,.ending-card::after { content:'✧'; position:absolute; color:rgba(235,206,169,.48); font-size:25px; }
+    .ending-card::before { top:22px; left:23px; }
+    .ending-card::after { right:23px; bottom:22px; }
+    .ending-moon { width:72px; height:72px; margin:0 auto 28px; border-radius:50%; background:linear-gradient(145deg,#fff0d4,#c4a583); box-shadow:0 0 38px rgba(232,199,157,.22); position:relative; }
+    .ending-moon::after { content:''; position:absolute; width:65px; height:65px; top:-5px; right:-13px; border-radius:50%; background:#172638; }
+    .ending h2 { font-size:clamp(38px,7vw,75px); }
+    .ending h2 em { display:block; margin-top:5px; }
+    .ending .soft-copy { max-width:450px; margin:23px auto 0; }
+    .ending-sign { margin:28px 0 0; color:#e7cba4; font-family:var(--serif); font-size:21px; font-style:italic; }
+    .ending-actions { margin-top:32px; }
+    .final-small { margin-top:28px; color:rgba(255,255,255,.35); font-size:9px; letter-spacing:.18em; text-transform:uppercase; }
+
+    /* A transition curtain makes scene changes feel like one continuous story. */
+    .transition-curtain {
+      position:fixed;
+      z-index:20;
+      inset:0;
+      pointer-events:none;
+      opacity:0;
+      background:linear-gradient(115deg,transparent 0%,rgba(241,218,185,.08) 38%,rgba(241,218,185,.23) 50%,rgba(241,218,185,.07) 62%,transparent 100%);
+      transform:translateX(-110%);
+    }
+    .transition-curtain.play { opacity:1; animation:curtainSweep .95s var(--ease) both; }
+    .tap-ripple {
+      position:absolute;
+      width:12px; height:12px;
+      border-radius:50%;
+      pointer-events:none;
+      background:rgba(255,255,255,.55);
+      transform:translate(-50%,-50%) scale(0);
+      animation:ripple .65s ease-out forwards;
+    }
+    .petal-float {
+      position:fixed;
+      z-index:1;
+      top:-35px;
+      left:var(--left);
+      width:var(--width);
+      height:var(--height);
+      opacity:0;
+      border-radius:85% 0 85% 0;
+      background:linear-gradient(140deg,rgba(244,211,198,.9),rgba(181,121,132,.35));
+      filter:blur(.2px);
+      pointer-events:none;
+      animation:petalFall var(--duration) linear var(--delay) forwards;
+    }
+    .toast {
+      position:fixed;
+      z-index:30;
+      left:50%; bottom:24px;
+      max-width:calc(100vw - 34px);
+      padding:12px 18px;
+      transform:translate(-50%,15px);
+      opacity:0;
+      color:#f5e5ce;
+      background:rgba(11,20,31,.9);
+      border:1px solid rgba(230,207,176,.23);
+      font-size:11px;
+      letter-spacing:.04em;
+      text-align:center;
+      pointer-events:none;
+      transition:opacity .3s,transform .3s;
+    }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+    .page-marker {
+      position:fixed;
+      z-index:10;
+      right:clamp(16px,3vw,32px);
+      bottom:clamp(15px,3vh,25px);
+      display:flex;
+      align-items:center;
+      gap:9px;
+      color:rgba(255,255,255,.38);
+      font-size:9px;
+      letter-spacing:.14em;
+      pointer-events:none;
+    }
+    .page-marker .dot { width:4px; height:4px; border-radius:50%; background:var(--gold); box-shadow:0 0 9px var(--gold); }
+    .page-marker.hidden { opacity:0; }
+
+    @keyframes skyDrift { from { transform:translate3d(-2%,0,0) scale(1); } to { transform:translate3d(2%,2%,0) scale(1.08); } }
+    @keyframes twinkle { 0%,100% { opacity:.25; transform:scale(.75); } 50% { opacity:1; transform:scale(1.3); } }
+    @keyframes moonPulse { 0%,100% { transform:scale(.92); opacity:.72; } 50% { transform:scale(1.08); opacity:1; } }
+    @keyframes moonFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+    @keyframes curtainSweep { 0% { transform:translateX(-110%); } 45% { transform:translateX(0); } 100% { transform:translateX(110%); opacity:0; } }
+    @keyframes ripple { to { transform:translate(-50%,-50%) scale(16); opacity:0; } }
+    @keyframes orbit { to { transform:rotate(360deg); } }
+    @keyframes starBob { 0%,100% { margin-top:0; } 50% { margin-top:-7px; } }
+    @keyframes flowerAppear { 0% { opacity:0; transform:scale(.15) rotate(-20deg); } 65% { opacity:1; transform:scale(1.12) rotate(4deg); } 100% { opacity:1; transform:scale(1) rotate(0); } }
+    @keyframes petalFall { 0% { opacity:0; transform:translate3d(0,-3vh,0) rotate(0); } 10% { opacity:.8; } 85% { opacity:.75; } 100% { opacity:0; transform:translate3d(var(--drift),110vh,0) rotate(var(--spin)); } }
+    @keyframes caret { 0%,49% { opacity:1; } 50%,100% { opacity:0; } }
+
+    @media (max-width:760px) {
+      .scene { padding:22px 18px; }
+      .letter-scene { align-items:start; padding-top:28px; }
+      .letter-layout { display:flex; flex-direction:column; gap:20px; width:min(100%,590px); }
+      .letter-aside { width:100%; text-align:center; padding:0; }
+      .letter-aside h2 { font-size:clamp(33px,8vw,49px); }
+      .letter-aside p { max-width:420px; margin:12px auto 0; font-size:12px; }
+      .letter-aside .eyebrow { margin-bottom:8px; }
+      .chapter-label { display:none; }
+      .paper { width:100%; min-height:410px; padding:29px 25px; }
+      .paper-top { margin-bottom:25px; }
+      .typed-copy { min-height:185px; font-size:19px; }
+      .paper-bottom { margin-top:22px; }
+      .letter-note { margin-bottom:22px; }
+      .envelope-stage { height:270px; }
+      .garden-world { min-height:300px; }
+    }
+    @media (max-width:420px) {
+      .welcome h1 { font-size:clamp(39px,12vw,57px); }
+      .welcome .soft-copy { font-size:12px; max-width:310px; }
+      .paper { padding:27px 21px; }
+      .paper::before { inset:10px; }
+      .paper-top { font-size:8px; letter-spacing:.13em; }
+      .paper-top span:last-child { font-size:12px; }
+      .typed-copy { font-size:18px; line-height:1.65; }
+      .paper-next { padding:0 11px; }
+      .progress-track { width:48px; }
+      .garden-orbit.two { width:290px; height:290px; }
+      .wish-star.s1 { left:12%; }
+      .wish-star.s2 { right:13%; }
+      .wish-star.s3 { left:19%; }
+      .wish-star.s4 { right:18%; }
+      .action { min-height:49px; padding:0 19px; font-size:9px; }
+    }
+    @media (max-height:700px) and (min-width:761px) {
+      .letter-scene { padding-top:16px; padding-bottom:16px; }
+      .paper { min-height:390px; padding:30px 38px; }
+      .paper-top { margin-bottom:20px; }
+      .typed-copy { min-height:140px; font-size:18px; }
+      .letter-aside h2 { font-size:48px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
+      .transition-curtain { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <div id="starLayer"></div>
+    <div class="pointer-glow" id="pointerGlow"></div>
+    <div class="horizon-glow"></div>
+  </div>
+
+  <div class="transition-curtain" id="curtain" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- SCENE 1: OPENING -->
+  <section class="scene active" id="welcome" aria-label="Birthday greeting opening">
+    <span class="corner-mark tl" aria-hidden="true"></span>
+    <span class="corner-mark tr" aria-hidden="true"></span>
+    <span class="corner-mark bl" aria-hidden="true"></span>
+    <span class="corner-mark br" aria-hidden="true"></span>
+    <div class="scene-inner welcome">
+      <div class="moon-wrap" aria-hidden="true">
+        <div class="moon-halo"></div>
+        <div class="moon"></div>
+        <span class="moon-star one">✦</span>
+        <span class="moon-star two">✧</span>
+      </div>
+      <p class="scene-kicker">A small greeting, made with care</p>
+      <h1 class="display-title">Happy 15th Birthday,<span>Erylle.</span></h1>
+      <p class="soft-copy">A quiet little corner of the internet, made just to send a birthday wish your way.</p>
+      <button class="action" id="startButton" type="button">Enter this little page <span class="arrow">→</span></button>
+      <div class="welcome-foot small-note">December 30 · A day worth celebrating</div>
+    </div>
+  </section>
+
+  <!-- SCENE 2: ENVELOPE -->
+  <section class="scene" id="envelopeScene" aria-label="An envelope containing a birthday letter">
+    <div class="scene-inner envelope-scene">
+      <p class="eyebrow">A note for your birthday</p>
+      <h2 class="display-title">A few words,<br><em>just for you.</em></h2>
+      <p class="soft-copy">Nothing grand or complicated. Just a simple greeting, sent with good intentions.</p>
+      <div class="envelope-stage">
+        <div class="envelope-shadow"></div>
+        <div class="envelope" id="envelope" aria-hidden="true">
+          <div class="envelope-back"></div>
+          <div class="letter-peek"></div>
+          <div class="envelope-front"></div>
+          <div class="envelope-flap"></div>
+          <div class="seal">E</div>
+        </div>
+      </div>
+      <div class="envelope-instruction" id="envelopeInstruction">A little note is waiting inside</div>
+      <div class="envelope-cta">
+        <button class="action" id="openLetterButton" type="button">Open the letter <span class="arrow">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 3: LETTER. Each chapter types out before the next button becomes active. -->
+  <section class="scene letter-scene" id="letterScene" aria-label="Birthday letter">
+    <div class="letter-layout">
+      <aside class="letter-aside">
+        <p class="eyebrow">A birthday letter</p>
+        <h2 class="display-title">From one<br><em>quiet hello.</em></h2>
+        <p class="soft-copy">A few honest words for your day. Take your time reading them; this page will wait.</p>
+        <div class="chapter-label"><span class="chapter-line"></span><span id="chapterSideLabel">A note to begin</span></div>
+      </aside>
+
+      <article class="paper">
+        <div class="paper-top"><span>December 30 · 2026</span><span>For Erylle</span></div>
+        <h3 class="letter-greeting" id="letterGreeting">Hi, Erylle.</h3>
+        <div class="typed-copy" id="typedCopy" aria-live="polite"></div>
+        <p class="letter-signature" id="letterSignature">— Prince</p>
+        <div class="paper-bottom">
+          <div class="reading-progress">
+            <span id="chapterCounter">01 / 06</span>
+            <span class="progress-track"><span class="progress-fill" id="progressFill"></span></span>
+          </div>
+          <button class="action paper-next" id="nextChapterButton" type="button" disabled>Reading…</button>
+        </div>
+      </article>
+    </div>
+    <p class="letter-note">The next page appears after the words have finished.</p>
+  </section>
+
+  <!-- SCENE 4: WISH GARDEN -->
+  <section class="scene garden-scene" id="gardenScene" aria-label="A little garden of birthday wishes">
+    <div class="scene-inner">
+      <p class="eyebrow">A few wishes for the year ahead</p>
+      <h2 class="display-title">May good things<br><em>find their way to you.</em></h2>
+      <p class="soft-copy">There are little stars around the garden. Tap one whenever you'd like to uncover a wish.</p>
+      <div class="garden-world" id="gardenWorld">
+        <div class="garden-orbit"></div>
+        <div class="garden-orbit two"></div>
+        <button class="wish-star s1" type="button" data-wish="May you find reasons to smile, even on ordinary days." aria-label="Reveal a wish">✧</button>
+        <button class="wish-star s2" type="button" data-wish="May the people around you bring kindness, comfort, and laughter." aria-label="Reveal a wish">✦</button>
+        <button class="wish-star s3" type="button" data-wish="May you keep discovering things that make you feel happy and proud." aria-label="Reveal a wish">✧</button>
+        <button class="wish-star s4" type="button" data-wish="May this year give you memories you will be glad to look back on." aria-label="Reveal a wish">✦</button>
+        <div class="garden-center" aria-hidden="true">
+          <div class="flower-glow"></div>
+          <div class="flower-art">
+            <div class="flower-stem"></div>
+            <div class="flower-leaf"></div>
+            <div class="flower-leaf right"></div>
+            <div class="flower-head">
+              <span class="petal"></span><span class="petal"></span><span class="petal"></span><span class="petal"></span>
+              <span class="petal"></span><span class="petal"></span><span class="petal"></span><span class="petal"></span>
+              <span class="flower-center"></span>
+            </div>
+          </div>
+        </div>
+        <div class="wish-message" id="wishMessage">A little wish for you.</div>
+      </div>
+      <div class="garden-caption">Four small wishes · Tap the stars</div>
+      <div class="button-row" style="margin-top:27px">
+        <button class="action" id="toEndingButton" type="button">One last thing <span class="arrow">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 5: CLOSING -->
+  <section class="scene ending" id="endingScene" aria-label="Final birthday wish">
+    <div class="scene-inner">
+      <div class="ending-card">
+        <div class="ending-moon" aria-hidden="true"></div>
+        <p class="eyebrow">Before this little page ends</p>
+        <h2 class="display-title">Once again,<em>happy birthday.</em></h2>
+        <p class="soft-copy">I hope your fifteenth year is gentle with you, full of good surprises, and surrounded by moments that make you genuinely happy.</p>
+        <div class="gold-rule"></div>
+        <p class="soft-copy">And maybe, sometime when the moment feels right, we could exchange a proper hello. Until then, I simply hope you have a lovely birthday.</p>
+        <p class="ending-sign">— Prince</p>
+        <div class="ending-actions button-row">
+          <button class="action" id="restartButton" type="button">Read it again <span class="arrow">↺</span></button>
+          <button class="action action-quiet" id="closeButton" type="button">Close this page</button>
+        </div>
+        <div class="final-small">Made especially for Erylle · December 30, 2026</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-marker" id="pageMarker" aria-hidden="true"><span class="dot"></span><span id="pageMarkerText">01 / 05</span></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* -----------------------------
+         1. SCENE DATA AND PAGE STATE
+         ----------------------------- */
+      const sceneIds = ['welcome', 'envelopeScene', 'letterScene', 'gardenScene', 'endingScene'];
+      const scenes = sceneIds.map(id => document.getElementById(id));
+      const pageMarker = document.getElementById('pageMarker');
+      const pageMarkerText = document.getElementById('pageMarkerText');
+      const curtain = document.getElementById('curtain');
+      const toast = document.getElementById('toast');
+      let currentScene = 0;
+      let changingScene = false;
+      let toastTimer = null;
+      let typingTimer = null;
+      let activeTypingToken = 0;
+      let chapterIndex = 0;
+      let typedFinished = false;
+      let wishesFound = new Set();
+
+      const chapters = [
+        {
+          side: 'A note to begin',
+          greeting: 'Hi, Erylle.',
+          text: 'Happy 15th birthday! I hope today brings you a little extra happiness and gives you plenty of reasons to smile. I just wanted to take a moment to greet you and wish you a genuinely lovely day.'
+        },
+        {
+          side: 'A simple greeting',
+          greeting: 'A little honesty.',
+          text: 'I know we do not really talk, and we are not that close. I also know this greeting might feel a little unexpected. Still, I thought it would be nice to send you a birthday wish instead of letting the day pass without saying anything.'
+        },
+        {
+          side: 'For the year ahead',
+          greeting: 'A new chapter.',
+          text: 'I hope this new year of your life brings you good memories, new experiences, and people who make you feel comfortable being yourself. I hope you keep finding things that interest you, things that make you laugh, and little reasons to look forward to tomorrow.'
+        },
+        {
+          side: 'A quiet thought',
+          greeting: 'Nothing complicated.',
+          text: 'I may not know you well enough to describe the person you are, and I would rather be honest about that than pretend otherwise. But I did want to greet you today. Sometimes a small, sincere gesture is enough to let someone know that they crossed your mind.'
+        },
+        {
+          side: 'A little possibility',
+          greeting: 'Maybe someday.',
+          text: 'And maybe, someday, there will be a natural chance for us to talk and get to know each other a little. I think that would be nice. No pressure or expectations at all; just a simple conversation, whenever it feels comfortable for both of us.'
+        },
+        {
+          side: 'The birthday wish',
+          greeting: 'Enjoy your day.',
+          text: 'For now, I hope you enjoy every part of your birthday. May your fifteenth year be kind to you, may your efforts lead you somewhere good, and may you have many moments worth remembering. Happy birthday again, Erylle. I hope it is a beautiful one.'
+        }
+      ];
+
+      /* -----------------------------
+         2. SMALL VISUAL ATMOSPHERE
+         ----------------------------- */
+      function createStars() {
+        const layer = document.getElementById('starLayer');
+        const fragment = document.createDocumentFragment();
+        const count = window.innerWidth < 600 ? 44 : 76;
+        for (let i = 0; i < count; i += 1) {
+          const star = document.createElement('i');
+          star.className = 'star-speck';
+          star.style.left = `${Math.random() * 100}%`;
+          star.style.top = `${Math.random() * 100}%`;
+          star.style.setProperty('--s', `${(Math.random() * 2.2 + 1).toFixed(1)}px`);
+          star.style.setProperty('--o', (Math.random() * .6 + .18).toFixed(2));
+          star.style.setProperty('--d', `${(Math.random() * 4 + 2.5).toFixed(2)}s`);
+          star.style.setProperty('--delay', `${(Math.random() * 4).toFixed(2)}s`);
+          fragment.appendChild(star);
+        }
+        layer.appendChild(fragment);
+      }
+
+      function makePetals(amount = 14) {
+        for (let i = 0; i < amount; i += 1) {
+          const petal = document.createElement('span');
+          petal.className = 'petal-float';
+          petal.style.setProperty('--left', `${Math.random() * 100}%`);
+          petal.style.setProperty('--width', `${Math.random() * 8 + 7}px`);
+          petal.style.setProperty('--height', `${Math.random() * 13 + 10}px`);
+          petal.style.setProperty('--duration', `${Math.random() * 6 + 8}s`);
+          petal.style.setProperty('--delay', `${Math.random() * 2.5}s`);
+          petal.style.setProperty('--drift', `${Math.random() * 150 - 75}px`);
+          petal.style.setProperty('--spin', `${Math.random() * 500 + 180}deg`);
+          document.body.appendChild(petal);
+          window.setTimeout(() => petal.remove(), 17000);
+        }
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2300);
+      }
+
+      function updatePageMarker() {
+        pageMarkerText.textContent = `${String(currentScene + 1).padStart(2, '0')} / 05`;
+        pageMarker.classList.toggle('hidden', currentScene === 4);
+      }
+
+      /* -----------------------------
+         3. SCENE TRANSITIONS
+         ----------------------------- */
+      function goToScene(index) {
+        if (changingScene || index < 0 || index >= scenes.length || index === currentScene) return;
+        changingScene = true;
+        curtain.classList.remove('play');
+        void curtain.offsetWidth;
+        curtain.classList.add('play');
+        window.setTimeout(() => {
+          scenes[currentScene].classList.remove('active');
+          currentScene = index;
+          scenes[currentScene].classList.add('active');
+          scenes[currentScene].scrollTop = 0;
+          updatePageMarker();
+          window.setTimeout(() => { changingScene = false; }, 280);
+        }, 330);
+      }
+
+      /* -----------------------------
+         4. BUTTON RIPPLE FEEDBACK
+         ----------------------------- */
+      document.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button || button.disabled) return;
+        const rect = button.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.className = 'tap-ripple';
+        ripple.style.left = `${event.clientX ? event.clientX - rect.left : rect.width / 2}px`;
+        ripple.style.top = `${event.clientY ? event.clientY - rect.top : rect.height / 2}px`;
+        button.appendChild(ripple);
+        window.setTimeout(() => ripple.remove(), 700);
+      });
+
+      /* -----------------------------
+         5. LETTER TYPEWRITER
+         The next button stays disabled until the current text is complete.
+         ----------------------------- */
+      const typedCopy = document.getElementById('typedCopy');
+      const letterGreeting = document.getElementById('letterGreeting');
+      const letterSignature = document.getElementById('letterSignature');
+      const nextChapterButton = document.getElementById('nextChapterButton');
+      const chapterCounter = document.getElementById('chapterCounter');
+      const progressFill = document.getElementById('progressFill');
+      const chapterSideLabel = document.getElementById('chapterSideLabel');
+
+      function updateLetterProgress() {
+        chapterCounter.textContent = `${String(chapterIndex + 1).padStart(2, '0')} / 06`;
+        progressFill.style.width = `${((chapterIndex + 1) / chapters.length) * 100}%`;
+      }
+
+      function typeChapter(index) {
+        window.clearTimeout(typingTimer);
+        const token = ++activeTypingToken;
+        const chapter = chapters[index];
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        typedFinished = false;
+        typedCopy.textContent = '';
+        typedCopy.classList.remove('done');
+        letterSignature.classList.remove('show');
+        letterSignature.textContent = index === chapters.length - 1 ? '— Prince' : '';
+        letterGreeting.textContent = chapter.greeting;
+        chapterSideLabel.textContent = chapter.side;
+        nextChapterButton.disabled = true;
+        nextChapterButton.textContent = 'Reading…';
+        updateLetterProgress();
+
+        let position = 0;
+        const speed = reducedMotion ? 0 : 23;
+        function writeNext() {
+          if (token !== activeTypingToken) return;
+          if (position < chapter.text.length) {
+            typedCopy.textContent += chapter.text.charAt(position);
+            position += 1;
+            const currentChar = chapter.text.charAt(position - 1);
+            const pause = /[.!?]/.test(currentChar) ? 145 : /[,;]/.test(currentChar) ? 80 : 0;
+            typingTimer = window.setTimeout(writeNext, speed + pause);
+            return;
+          }
+          typedFinished = true;
+          typedCopy.classList.add('done');
+          if (index === chapters.length - 1) letterSignature.classList.add('show');
+          nextChapterButton.disabled = false;
+          nextChapterButton.textContent = index === chapters.length - 1 ? 'Continue to wishes →' : 'Next part →';
+        }
+        if (reducedMotion) {
+          typedCopy.textContent = chapter.text;
+          typedFinished = true;
+          typedCopy.classList.add('done');
+          if (index === chapters.length - 1) letterSignature.classList.add('show');
+          nextChapterButton.disabled = false;
+          nextChapterButton.textContent = index === chapters.length - 1 ? 'Continue to wishes →' : 'Next part →';
+        } else {
+          writeNext();
+        }
+      }
+
+      function beginLetter() {
+        chapterIndex = 0;
+        typeChapter(chapterIndex);
+      }
+
+      function nextChapter() {
+        if (!typedFinished || nextChapterButton.disabled) return;
+        if (chapterIndex < chapters.length - 1) {
+          chapterIndex += 1;
+          typeChapter(chapterIndex);
+          return;
+        }
+        goToScene(3);
+        window.setTimeout(() => makePetals(18), 450);
+      }
+
+      /* -----------------------------
+         6. WISH STARS
+         Each star has its own short message. The same star does not repeat.
+         ----------------------------- */
+      const wishMessage = document.getElementById('wishMessage');
+      document.querySelectorAll('.wish-star').forEach((star, index) => {
+        star.addEventListener('click', () => {
+          const message = star.dataset.wish || 'Wishing you a lovely year ahead.';
+          wishMessage.textContent = message;
+          wishMessage.classList.add('show');
+          star.classList.add('selected');
+          if (!wishesFound.has(index)) {
+            wishesFound.add(index);
+            if (wishesFound.size === 4) {
+              window.setTimeout(() => showToast('All four wishes are yours. Happy birthday, Erylle.'), 350);
+            }
+          }
+        });
+      });
+
+      /* -----------------------------
+         7. CONTROL WIRING
+         ----------------------------- */
+      document.getElementById('startButton').addEventListener('click', () => goToScene(1));
+
+      const envelope = document.getElementById('envelope');
+      const envelopeInstruction = document.getElementById('envelopeInstruction');
+      let envelopeOpened = false;
+      document.getElementById('openLetterButton').addEventListener('click', () => {
+        if (envelopeOpened) {
+          goToScene(2);
+          beginLetter();
+          return;
+        }
+        envelopeOpened = true;
+        envelope.classList.add('open');
+        envelopeInstruction.textContent = 'The letter is opening…';
+        document.getElementById('openLetterButton').disabled = true;
+        document.getElementById('openLetterButton').textContent = 'Opening…';
+        window.setTimeout(() => {
+          goToScene(2);
+          beginLetter();
+          document.getElementById('openLetterButton').disabled = false;
+          document.getElementById('openLetterButton').innerHTML = 'Read the letter <span class="arrow">→</span>';
+        }, 1150);
+      });
+
+      nextChapterButton.addEventListener('click', nextChapter);
+      document.getElementById('toEndingButton').addEventListener('click', () => goToScene(4));
+      document.getElementById('restartButton').addEventListener('click', () => {
+        window.clearTimeout(typingTimer);
+        activeTypingToken += 1;
+        chapterIndex = 0;
+        wishesFound.clear();
+        document.querySelectorAll('.wish-star').forEach(star => star.classList.remove('selected'));
+        wishMessage.classList.remove('show');
+        envelope.classList.remove('open');
+        envelopeOpened = false;
+        envelopeInstruction.textContent = 'A little note is waiting inside';
+        document.getElementById('openLetterButton').disabled = false;
+        document.getElementById('openLetterButton').innerHTML = 'Open the letter <span class="arrow">→</span>';
+        nextChapterButton.disabled = true;
+        nextChapterButton.textContent = 'Reading…';
+        goToScene(0);
+      });
+      document.getElementById('closeButton').addEventListener('click', () => {
+        showToast('Thank you for reading. Have a lovely birthday, Erylle.');
+      });
+
+      /* -----------------------------
+         8. POINTER LIGHT AND TOUCH
+         ----------------------------- */
+      const pointerGlow = document.getElementById('pointerGlow');
+      function moveGlow(x, y) {
+        pointerGlow.style.setProperty('--pointer-x', `${x}px`);
+        pointerGlow.style.setProperty('--pointer-y', `${y}px`);
+      }
+      window.addEventListener('pointermove', event => moveGlow(event.clientX, event.clientY), { passive:true });
+      window.addEventListener('pointerdown', event => moveGlow(event.clientX, event.clientY), { passive:true });
+
+      /* -----------------------------
+         9. INITIALIZE
+         ----------------------------- */
+      createStars();
+      updatePageMarker();
+      window.addEventListener('resize', () => {
+        // Keep the star field light on smaller screens; no expensive canvas is used.
+        pointerGlow.style.width = window.innerWidth < 500 ? '280px' : '380px';
+      }, { passive:true });
+    })();
+  </script>
+</body>
+</html>
